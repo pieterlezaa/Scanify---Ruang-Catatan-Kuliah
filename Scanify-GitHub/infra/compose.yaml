@@ -1,0 +1,130 @@
+name: scanify-local
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    command: [postgres, -c, wal_level=logical, -c, max_replication_slots=12]
+    environment:
+      POSTGRES_PASSWORD: ${SCANIFY_DB_PASSWORD}
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./bootstrap.sql:/docker-entrypoint-initdb.d/10-bootstrap.sql:ro
+    ports:
+      - "127.0.0.1:54322:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  mail:
+    image: axllent/mailpit:v1.27.11
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:54324:8025"
+  auth:
+    image: public.ecr.aws/supabase/gotrue:v2.186.0
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:54331:9999"
+    environment:
+      NO_PROXY: templates,mail,db,localhost,127.0.0.1
+      no_proxy: templates,mail,db,localhost,127.0.0.1
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: ${SCANIFY_SITE_URL}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${SCANIFY_DB_PASSWORD}@db:5432/postgres
+      GOTRUE_DB_NAMESPACE: auth
+      GOTRUE_SITE_URL: ${SCANIFY_SITE_URL}
+      GOTRUE_URI_ALLOW_LIST: "${SCANIFY_SITE_URL},http://127.0.0.1:3000,http://localhost:3000"
+      GOTRUE_JWT_SECRET: ${SCANIFY_JWT_SECRET}
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_PASSWORD_MIN_LENGTH: 8
+      GOTRUE_MAILER_AUTOCONFIRM: "false"
+      GOTRUE_SMTP_ADMIN_EMAIL: noreply@scanify.test
+      GOTRUE_SMTP_HOST: mail
+      GOTRUE_SMTP_PORT: 1025
+      GOTRUE_SMTP_SENDER_NAME: Scanify
+      GOTRUE_SMTP_MAX_FREQUENCY: 2s
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: 120
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: Konfirmasi akun Scanify
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: Atur ulang kata sandi Scanify
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://templates:8080/confirmation.html
+      GOTRUE_MAILER_TEMPLATES_RECOVERY: http://templates:8080/recovery.html
+  templates:
+    image: busybox:1.37
+    restart: unless-stopped
+    command: [httpd, -f, -p, "8080", -h, /templates]
+    volumes:
+      - ../supabase/templates:/templates:ro
+  rest:
+    image: public.ecr.aws/supabase/postgrest:v14.3
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:54332:3000"
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${SCANIFY_DB_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public,storage
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${SCANIFY_JWT_SECRET}
+      PGRST_DB_MAX_ROWS: 1000
+  realtime:
+    image: supabase/realtime:v2.34.47
+    container_name: realtime-dev.scanify
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:54333:4000"
+    environment:
+      PORT: 4000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: supabase_admin
+      DB_PASSWORD: ${SCANIFY_DB_PASSWORD}
+      DB_NAME: postgres
+      DB_AFTER_CONNECT_QUERY: SET search_path TO _realtime
+      DB_ENC_KEY: ${SCANIFY_REALTIME_ENC}
+      API_JWT_SECRET: ${SCANIFY_JWT_SECRET}
+      SECRET_KEY_BASE: ${SCANIFY_SECRET_BASE}
+      METRICS_JWT_SECRET: ${SCANIFY_JWT_SECRET}
+      APP_NAME: realtime
+      RELEASE_COOKIE: ${SCANIFY_RELEASE_COOKIE}
+      RLIMIT_NOFILE: 10000
+      SEED_SELF_HOST: "true"
+      RUN_JANITOR: "true"
+  storage:
+    image: supabase/storage-api:v1.33.0
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:54334:5000"
+    environment:
+      ANON_KEY: ${SCANIFY_ANON_KEY}
+      SERVICE_KEY: ${SCANIFY_SERVICE_ROLE_KEY}
+      POSTGREST_URL: http://rest:3000
+      PGRST_JWT_SECRET: ${SCANIFY_JWT_SECRET}
+      AUTH_JWT_SECRET: ${SCANIFY_JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${SCANIFY_DB_PASSWORD}@db:5432/postgres
+      FILE_SIZE_LIMIT: 26214400
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: scanify-local
+      REGION: local
+      GLOBAL_S3_BUCKET: scanify
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    volumes:
+      - storage:/var/lib/storage
+volumes:
+  db:
+  storage:

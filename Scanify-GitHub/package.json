@@ -1,0 +1,30 @@
+{
+  "name": "scanify",
+  "version": "2.0.0",
+  "description": "Scanify, ruang catatan kuliah kolaboratif berbahasa Indonesia.",
+  "scripts": {
+    "test": "node --test --test-force-exit tests/integration.test.js",
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "setup": "bash scripts/setup.sh",
+    "test:browser": "node --test tests/browser.test.js",
+    "seed": "node scripts/seed.js",
+    "serve": "bash scripts/serve.sh"
+  },
+  "type": "module",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "jspdf": "^4.2.1"
+  },
+  "devDependencies": {
+    "http-proxy-3": "^2.0.2",
+    "jose": "^6.3.1",
+    "playwright-core": "^1.66.1",
+    "vite": "^8.4.4"
+  },
+  "private": true,
+  "optionalDependencies": {
+    "@deno/linux-x64-glibc": "^2.9.9"
+  }
+}

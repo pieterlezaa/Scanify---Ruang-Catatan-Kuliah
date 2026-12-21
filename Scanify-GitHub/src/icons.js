@@ -1,0 +1,19 @@
+const SVG={
+    layers:'<path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/>',home:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 13 4-4 4 4M9 12v5h6v-5"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/>',file:'<path d="M6 2h8l5 5v15H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M14 2v6h5M8 13h8M8 17h8"/>',pdf:'<path d="M6 2h8l5 5v15H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M14 2v6h5"/><path d="M8 16h8M8 13h8"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.9l.05.05-2.2 2.2-.05-.05A1.7 1.7 0 0 0 15.6 19a1.7 1.7 0 0 0-1.6 1.2H10A1.7 1.7 0 0 0 8.4 19a1.7 1.7 0 0 0-1.9.34l-.05.05-2.2-2.2.05-.05A1.7 1.7 0 0 0 5 15.2 1.7 1.7 0 0 0 3.8 13.6v-3.2A1.7 1.7 0 0 0 5 8.8a1.7 1.7 0 0 0-.34-1.9l-.05-.05 2.2-2.2.05.05A1.7 1.7 0 0 0 8.8 5 1.7 1.7 0 0 0 10.4 3.8h3.2A1.7 1.7 0 0 0 15.2 5a1.7 1.7 0 0 0 1.9-.34l.05-.05 2.2 2.2-.05.05A1.7 1.7 0 0 0 19 8.8a1.7 1.7 0 0 0 1.2 1.6v3.2A1.7 1.7 0 0 0 19.4 15Z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/>',plus:'<path d="M12 5v14M5 12h14"/>',upload:'<path d="M12 16V3m-5 5 5-5 5 5"/><path d="M4 17v4h16v-4"/>',download:'<path d="M12 3v13m-5-5 5 5 5-5"/><path d="M4 17v4h16v-4"/>',edit:'<path d="m16 5 3 3M4 20l4.5-.7L20 7.8 16.2 4 4.7 15.5Z"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',close:'<path d="M5 5l14 14M19 5 5 19"/>',arrow:'<path d="m9 6 6 6-6 6"/>',back:'<path d="m15 6-6 6 6 6"/>',rotate:'<path d="M20 11a8 8 0 1 1-3-6"/><path d="M20 3v6h-6"/>',crop:'<path d="M5 2v15a2 2 0 0 0 2 2h15M2 5h15a2 2 0 0 1 2 2v15"/>',check:'<path d="m4 12 5 5L20 6"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',spark:'<path d="m12 3 1.9 6.1L20 11l-6.1 1.9L12 19l-1.9-6.1L4 11l6.1-1.9L12 3ZM19 17v5M16.5 19.5h5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',save:'<path d="M4 3h14l3 3v15H3V3z"/><path d="M7 3v7h10V3M7 21v-8h10v8"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',book:'<path d="M4 4c4-2 7-1 8 0 1-1 4-2 8 0v16c-4-2-7-1-8 0-1-1-4-2-8 0V4ZM12 4v16"/>',users:'<circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 5v1"/>'
+  };
+  export const icon=(name,extra='')=>`<svg ${extra} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SVG[name]||SVG.file}</svg>`;
+Object.assign(SVG,{
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21a2 2 0 0 0 4 0"/>',
+  star:'<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>',
+  arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2"/>',
+  cloud:'<path d="M7 18a5 5 0 1 1 0-10 7 7 0 0 1 13 3 3.5 3.5 0 0 1-1 7z"/>',
+  message:'<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 8 8 0 0 1-3.3-.7L4 20l1.7-5.2a8 8 0 0 1-.7-3.3A7.5 7.5 0 0 1 12.5 4H13a7.5 7.5 0 0 1 7 7z"/>',
+  up:'<path d="M12 20V4m-6 6 6-6 6 6"/>',
+  down:'<path d="M12 4v16m-6-6 6 6 6-6"/>',
+  dots:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  logout:'<path d="M10 17l5-5-5-5m5 5H3m9-8h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7"/>',
+});
